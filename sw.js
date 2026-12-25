@@ -1,5 +1,5 @@
 /* Offline app shell + same-origin cache for the OCR engine and Russian model. */
-const CACHE_NAME = 'grade-planner-v1';
+const CACHE_NAME = 'grade-planner-v2';
 const SCOPE_URL = new URL(self.registration.scope);
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './ex.png'];
 

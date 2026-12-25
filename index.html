@@ -115,7 +115,9 @@
     return sum/weight;
   }
   function statusFor(s){
-    const avg=average(s), count=totalWeight(s), need=requiredCount(s);
+    // Для аттестации считаем отдельные записи оценок, а не сумму их весов.
+    // Вес влияет только на расчёт среднего балла.
+    const avg=average(s), count=(s.marks||[]).length, need=requiredCount(s);
     if(!count) return {text:'Нет оценок',type:'neutral'};
     if(count<need) return {text:`Недостаточно оценок · ${count}/${need}`,type:'warn'};
     if(avg<2.60) return {text:'Ниже порога 2,60',type:'bad'};
@@ -144,11 +146,11 @@
       return;
     }
     list.innerHTML=data.subjects.map(s=>{
-      const avg=average(s), used=totalWeight(s), need=requiredCount(s), st=statusFor(s);
-      const pct=Math.min(100,used/need*100);
+      const avg=average(s), count=s.marks.length, need=requiredCount(s), st=statusFor(s);
+      const pct=Math.min(100,count/need*100);
       return `<button class="subject-card" type="button" data-open-subject="${escapeHtml(s.id)}">
         <div class="subject-head"><span class="subject-name">${escapeHtml(s.name)}</span><span class="status ${st.type}">${escapeHtml(st.text)}</span></div>
-        <div class="subject-main"><div><div class="avg-label">Средний балл</div><div class="avg-value">${fmt(avg)}</div></div><div class="avg-label" style="text-align:right">${used} из ${need}<br>весовых баллов</div></div>
+        <div class="subject-main"><div><div class="avg-label">Средний балл</div><div class="avg-value">${fmt(avg)}</div></div><div class="avg-label" style="text-align:right">${count} из ${need}<br>оценок для аттестации</div></div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
         <div class="subject-foot"><span>${s.weeklyLessons} ${lessonWord(s.weeklyLessons)} в неделю</span><span>${s.marks.length} ${markWord(s.marks.length)} · Подробнее →</span></div>
       </button>`;
@@ -164,12 +166,12 @@
     renderSubjectDialog(s);
   }
   function renderSubjectDialog(s){
-    const avg=average(s), used=totalWeight(s), need=requiredCount(s), st=statusFor(s);
+    const avg=average(s), count=s.marks.length, need=requiredCount(s), st=statusFor(s);
     const marks=s.marks.map((m,i)=>`<div class="mark-row"><div class="mark-left"><div class="grade-chip">${m.value}</div><div><strong>Оценка ${i+1}</strong><div class="weight-chip">Вес: ${m.weight} ${m.weight===1?'балл':'балла'}</div></div></div><button type="button" aria-label="Удалить оценку" data-remove-mark="${i}">×</button></div>`).join('');
     const terms=s.terms||['','',''];
     openDialog(s.name, `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="small-label">Текущий средний балл</div><div style="font-size:32px;font-weight:800;margin-top:3px">${fmt(avg)}</div></div><span class="status ${st.type}">${escapeHtml(st.text)}</span></div>
-      <p class="help">Нужно набрать вес оценок: <b>${need}</b>. Сейчас: <b>${used}</b>. Вес 2 считается как две оценки, вес 3 — как три.</p>
+      <p class="help">Для аттестации нужно не менее <b>${need}</b> отдельных оценок. Сейчас: <b>${count}</b>. Вес 2 или 3 влияет на средний балл, но одна запись всё равно считается одной оценкой для аттестации.</p>
       <div class="divider"></div>
       <p class="subhead">Добавить оценку вручную</p>
       <div class="form-row">
@@ -275,7 +277,7 @@
       const frequency=Math.max(1,Math.min(10,Number(inp.value)||1));
       scheduleDraft[Number(inp.dataset.freqIndex)].weeklyLessons=frequency;
       const small=inp.closest('.freq-row')?.querySelector('small');
-      if(small)small.textContent=`Порог: ${frequency<=1?3:6} весовых оценок`;
+      if(small)small.textContent=`Для аттестации: ${frequency<=1?'3 оценки':'6 оценок'}`;
     }));
   }
   function renderScheduleReview(){
@@ -297,7 +299,7 @@
     });
     $('#applyScheduleBtn').addEventListener('click',applyScheduleDraft);
   }
-  function scheduleRowHtml(s,i){return `<div class="freq-row"><div><strong>${escapeHtml(s.name)}</strong><small>Порог: ${Number(s.weeklyLessons)<=1?3:6} весовых оценок</small></div><div style="display:flex;gap:5px;align-items:center"><input class="field" type="number" min="1" max="10" value="${Number(s.weeklyLessons)||1}" data-freq-index="${i}" aria-label="Уроков в неделю для ${escapeHtml(s.name)}"><button class="btn btn-small btn-danger" type="button" data-remove-schedule="${i}">×</button></div></div>`;}
+  function scheduleRowHtml(s,i){return `<div class="freq-row"><div><strong>${escapeHtml(s.name)}</strong><small>Для аттестации: ${Number(s.weeklyLessons)<=1?'3 оценки':'6 оценок'}</small></div><div style="display:flex;gap:5px;align-items:center"><input class="field" type="number" min="1" max="10" value="${Number(s.weeklyLessons)||1}" data-freq-index="${i}" aria-label="Уроков в неделю для ${escapeHtml(s.name)}"><button class="btn btn-small btn-danger" type="button" data-remove-schedule="${i}">×</button></div></div>`;}
   function showManualScheduleForm(){
     scheduleDraft=data.subjects.map(s=>({name:s.name,weeklyLessons:s.weeklyLessons}));
     renderManualScheduleForm();
