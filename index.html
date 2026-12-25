@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Локальный калькулятор среднего балла, аттестации и годовой оценки.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>Средний балл</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111c2d;--panel2:#16243a;--line:#263750;--text:#f3f6fc;--muted:#9aabc2;--blue:#65a9ff;--blue2:#2d7be5;--green:#52d6a0;--red:#ff777f;--amber:#ffc96b;--shadow:0 18px 55px rgba(0,0,0,.28)}
+    *{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1d3150 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 16px calc(30px + env(safe-area-inset-bottom));}
+    button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    .app{width:min(100%,760px);margin:0 auto;padding-top:calc(22px + env(safe-area-inset-top))}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#69b5ff,#367fe7);display:grid;place-items:center;box-shadow:0 8px 24px #2d7be544}.logo svg{width:23px;height:23px}.brand h1{font-size:21px;line-height:1.1;margin:0;font-weight:750;letter-spacing:-.5px}.brand p{margin:4px 0 0;color:var(--muted);font-size:12px}.offline-pill{font-size:11px;color:#9fc9ff;border:1px solid #355b8c;background:#142744;padding:7px 10px;border-radius:99px;white-space:nowrap}
+    .intro{border:1px solid #263d5b;background:linear-gradient(140deg,#14243a,#101b2d);border-radius:22px;padding:18px 19px;margin-bottom:16px;box-shadow:var(--shadow)}.intro-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.intro h2{font-size:17px;margin:0 0 6px}.intro p{font-size:13px;color:var(--muted);line-height:1.45;margin:0}.count-box{text-align:right;min-width:55px}.count-box strong{font-size:27px;display:block;line-height:1}.count-box span{font-size:11px;color:var(--muted)}.mini-status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-top:16px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #52d6a019}
+    .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0 22px}.btn{border:1px solid var(--line);border-radius:13px;padding:11px 14px;background:#17253a;color:var(--text);font-size:13px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;transition:transform .15s,border-color .15s,background .15s}.btn:active{transform:scale(.98)}.btn-primary{background:linear-gradient(135deg,#3989f0,#2869ca);border-color:#4d96f1;color:white}.btn-quiet{background:transparent}.btn-danger{color:#ff9ba1;border-color:#67373d;background:#291c27}.btn-small{min-height:34px;padding:7px 10px;font-size:12px;border-radius:10px}.btn:disabled{opacity:.5;cursor:not-allowed}
+    .section-head{display:flex;align-items:end;justify-content:space-between;margin:5px 2px 12px;gap:12px}.section-head h2{font-size:16px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
+    .subject-list{display:grid;gap:10px}.subject-card{width:100%;text-align:left;background:linear-gradient(145deg,#142137,#111c2e);border:1px solid #263750;border-radius:17px;padding:15px 16px;color:var(--text);box-shadow:0 5px 18px #0002;transition:border-color .15s,transform .15s}.subject-card:active{transform:scale(.99)}.subject-card:hover{border-color:#4779b5}.subject-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.subject-name{font-size:15px;font-weight:700;letter-spacing:-.2px;overflow-wrap:anywhere}.subject-main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0 8px}.avg-label{font-size:11px;color:var(--muted)}.avg-value{font-size:26px;line-height:1;font-weight:760;letter-spacing:-.8px;font-variant-numeric:tabular-nums}.status{font-size:10px;font-weight:700;border-radius:100px;padding:6px 9px;white-space:nowrap}.status.ok{background:#153c35;color:#7ee1bc}.status.warn{background:#44321c;color:#ffd18a}.status.bad{background:#48262d;color:#ff9ca4}.status.neutral{background:#26364c;color:#b7c7dc}.progress-track{height:5px;background:#29384d;border-radius:10px;overflow:hidden;margin:12px 0 8px}.progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,#458ee9,#71bdff)}.subject-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}.empty{border:1px dashed #31435d;border-radius:18px;padding:28px 18px;text-align:center;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:6px}.empty p{font-size:12px;line-height:1.5;margin:0 0 15px}
+    .notice{border:1px solid #4d422b;background:#27251f;color:#e5d2a7;border-radius:14px;padding:12px 14px;font-size:11px;line-height:1.5;margin-top:18px}.notice strong{color:#ffe1a5}.footnote{text-align:center;color:#73859d;font-size:10px;line-height:1.5;margin:20px 10px 0}
+    .overlay{position:fixed;inset:0;background:rgba(3,8,16,.76);backdrop-filter:blur(8px);z-index:30;display:none;align-items:flex-end;justify-content:center;padding:18px 12px calc(12px + env(safe-area-inset-bottom))}.overlay.open{display:flex}.dialog{width:min(100%,610px);max-height:min(92vh,900px);overflow:auto;background:#111d30;border:1px solid #344862;border-radius:23px;box-shadow:0 24px 80px #0009;padding:18px;animation:rise .2s ease-out}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.dialog-head h2{font-size:18px;margin:0}.close{width:34px;height:34px;border:1px solid var(--line);background:#1a2940;color:#dbe6f5;border-radius:11px;font-size:20px;line-height:1}.dialog-body{font-size:13px}.dialog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.dialog-actions .btn{flex:1}.field-label{display:block;color:#c6d2e4;font-size:12px;font-weight:650;margin:0 0 7px}.field{width:100%;min-height:43px;border:1px solid #364b67;border-radius:12px;background:#0d1728;color:var(--text);padding:10px 12px;font-size:14px}.field::placeholder{color:#647893}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form-group{margin:12px 0}.help{font-size:11px;color:var(--muted);line-height:1.5;margin:7px 0}.muted{color:var(--muted)}.divider{height:1px;background:#283b54;margin:17px 0}.subhead{font-size:13px;font-weight:750;margin:0 0 10px}.mark-list{display:grid;gap:7px}.mark-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid #293d57;background:#14243a;border-radius:12px}.mark-left{display:flex;align-items:center;gap:10px}.grade-chip{width:34px;height:34px;display:grid;place-items:center;background:#203c5e;border:1px solid #3f6d9e;color:#c4e1ff;font-weight:800;border-radius:10px;font-size:16px}.weight-chip{font-size:10px;color:#a9c7e9}.mark-row button{border:0;background:transparent;color:#ff9da3;font-size:18px;padding:4px 7px}.annual-box{background:#14243a;border:1px solid #2b405d;border-radius:15px;padding:13px}.annual-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.annual-result{margin-top:12px;border-radius:12px;background:#0d1a2d;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}.annual-result strong{font-size:21px;font-variant-numeric:tabular-nums}.small-label{font-size:10px;color:var(--muted)}
+    .upload-box{border:1px dashed #46648b;background:#14243a;border-radius:15px;padding:13px;margin:12px 0}.upload-box input[type=file]{width:100%;color:var(--muted);font-size:12px}.example-img{display:block;width:min(190px,55%);max-height:270px;object-fit:contain;margin:10px auto 5px;border:1px solid #465b75;border-radius:12px;background:#0c1421}.progress-wrap{display:none;margin:14px 0;padding:12px;border:1px solid #314b6b;border-radius:13px;background:#10223a}.progress-wrap.show{display:block}.progress-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#c7d8ed;margin-bottom:8px}.progress-track.large{height:7px;margin:0}.progress-text{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.4}.error-box{border:1px solid #74444a;background:#341f29;color:#ffb9bd;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.5;margin:12px 0}.success-box{border:1px solid #316a5b;background:#16352f;color:#b3f1d6;border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.5;margin:12px 0}.review-row{display:grid;grid-template-columns:1fr 72px 88px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #273b53}.review-row:last-child{border-bottom:0}.review-row label{font-size:12px;color:#c7d5e8}.review-row .field{min-height:38px;padding:7px 9px}.freq-row{display:grid;grid-template-columns:1fr 100px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #273b53}.freq-row:last-child{border:0}.freq-row strong{font-size:12px}.freq-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.freq-row .field{min-height:38px}.inline-check{display:flex;align-items:center;gap:8px;color:#b8c8dc;font-size:11px;margin-top:12px}.inline-check input{accent-color:#4e9bf5;width:16px;height:16px}.detected-subject{font-size:12px;color:#b6d7ff;margin:8px 0 14px}.dialog .btn-link{border:0;background:none;color:#8fc4ff;text-decoration:underline;padding:6px 0;font-size:12px}
+    @keyframes rise{from{transform:translateY(12px);opacity:.65}to{transform:translateY(0);opacity:1}}
+    @media(min-width:620px){.app{padding-top:34px}.overlay{align-items:center}.dialog{border-radius:24px;padding:22px}.subject-list{grid-template-columns:1fr 1fr}.intro{padding:22px}.toolbar{margin-bottom:24px}}
+    @media(max-width:370px){body{padding-left:10px;padding-right:10px}.subject-card{padding:13px}.avg-value{font-size:23px}.btn{padding:10px 11px}.dialog{padding:15px}.review-row{grid-template-columns:1fr 60px 75px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-7"/><path d="M16 6h3v3"/></svg></div>
+        <div><h1>Средний балл</h1><p>Оценки, аттестация и годовой прогноз</p></div>
+      </div>
+      <div class="offline-pill" id="offlineState">Локальное хранение</div>
+    </header>
+
+    <section class="intro">
+      <div class="intro-top">
+        <div><h2>Моя успеваемость</h2><p id="introText">Добавь расписание, чтобы рассчитать требования для аттестации.</p></div>
+        <div class="count-box"><strong id="subjectCount">0</strong><span>предметов</span></div>
+      </div>
+      <div class="mini-status"><span class="dot"></span><span id="saveState">Изменения сохраняются на этом устройстве</span></div>
+    </section>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" id="updateScheduleBtn" type="button">↻ Обновить расписание</button>
+      <button class="btn" id="addSubjectBtn" type="button">＋ Добавить предмет</button>
+    </div>
+
+    <div class="section-head"><h2>Предметы</h2><span id="scheduleInfo">Расписание не загружено</span></div>
+    <main id="subjectList" class="subject-list" aria-live="polite"></main>
+
+    <div class="notice"><strong>Важно:</strong> расчёты являются примерным прогнозом. Фактические правила аттестации, количество необходимых оценок и итоговые отметки могут отличаться. Не воспринимай результат калькулятора как точный приговор — уточняй требования у учителя или школы.</div>
+    <p class="footnote">Все оценки и фотографии обрабатываются в браузере и сохраняются только в локальном хранилище этого браузера.</p>
+  </div>
+
+  <div class="overlay" id="overlay" role="presentation">
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="dialog-head"><h2 id="dialogTitle">Окно</h2><button class="close" id="closeDialog" type="button" aria-label="Закрыть">×</button></div>
+      <div class="dialog-body" id="dialogBody"></div>
+    </section>
+  </div>
+  <div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:#263d5b;border:1px solid #52739b;color:#f4f8ff;padding:11px 15px;border-radius:12px;font-size:12px;box-shadow:0 10px 35px #0007;max-width:calc(100% - 30px);text-align:center;transition:.2s"></div>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'gradeForecast.v1';
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const overlay = $('#overlay'), dialogTitle = $('#dialogTitle'), dialogBody = $('#dialogBody');
+  let data = loadData();
+  let activeSubjectId = null;
+  let scheduleDraft = [];
+  let importDraft = null;
+  let ocrWorkerPromise = null;
+  let toastTimer = null;
+
+  function uid(){ return 's_' + Math.random().toString(36).slice(2,10); }
+  function loadData(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return {scheduleSet:false,scheduleUpdatedAt:null,subjects:[],archivedSubjects:[]};
+      const parsed = JSON.parse(raw);
+      return {
+        scheduleSet: !!parsed.scheduleSet,
+        scheduleUpdatedAt: parsed.scheduleUpdatedAt || null,
+        subjects: Array.isArray(parsed.subjects) ? parsed.subjects.map(normalizeSubject) : [],
+        archivedSubjects: Array.isArray(parsed.archivedSubjects) ? parsed.archivedSubjects : []
+      };
+    } catch(e){ return {scheduleSet:false,scheduleUpdatedAt:null,subjects:[],archivedSubjects:[]}; }
+  }
+  function normalizeSubject(s){
+    return {
+      id: s.id || uid(), name: String(s.name || 'Предмет').slice(0,80),
+      weeklyLessons: Math.max(1, Math.min(10, Number(s.weeklyLessons)||1)),
+      marks: Array.isArray(s.marks) ? s.marks.map(m=>({value:Number(m.value),weight:Math.max(1,Math.min(3,Number(m.weight)||1))})).filter(m=>[2,3,4,5].includes(m.value)) : [],
+      terms: Array.isArray(s.terms) ? [0,1,2].map(i => s.terms[i] ?? '') : ['','','']
+    };
+  }
+  function saveData(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); $('#saveState').textContent='Сохранено на этом устройстве'; }
+    catch(e){ $('#saveState').textContent='Не удалось сохранить данные: память браузера заполнена'; }
+  }
+  function round2(n){ return Math.round((n + Number.EPSILON) * 100) / 100; }
+  function fmt(n){ return Number.isFinite(n) ? round2(n).toFixed(2).replace('.', ',') : '—'; }
+  function requiredCount(s){ return Number(s.weeklyLessons) <= 1 ? 3 : 6; }
+  function totalWeight(s){ return (s.marks||[]).reduce((sum,m)=>sum + (Number(m.weight)||1),0); }
+  function average(s){
+    const weight = totalWeight(s);
+    if(!weight) return null;
+    const sum = s.marks.reduce((v,m)=>v + Number(m.value)*Number(m.weight),0);
+    return sum/weight;
+  }
+  function statusFor(s){
+    const avg=average(s), count=totalWeight(s), need=requiredCount(s);
+    if(!count) return {text:'Нет оценок',type:'neutral'};
+    if(count<need) return {text:`Недостаточно оценок · ${count}/${need}`,type:'warn'};
+    if(avg<2.60) return {text:'Ниже порога 2,60',type:'bad'};
+    return {text:'Аттестация по расчёту',type:'ok'};
+  }
+  function escapeHtml(v){ return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function showToast(message){ const el=$('#toast'); el.textContent=message; el.style.opacity='1'; el.style.transform='translate(-50%,0)'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{el.style.opacity='0';el.style.transform='translate(-50%,20px)';},2700); }
+  function openDialog(title, html){ dialogTitle.textContent=title; dialogBody.innerHTML=html; overlay.classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeDialog(){ overlay.classList.remove('open'); document.body.style.overflow=''; }
+  $('#closeDialog').addEventListener('click', closeDialog);
+  overlay.addEventListener('click',e=>{if(e.target===overlay) closeDialog();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape' && overlay.classList.contains('open')) closeDialog();});
+
+  function render(){
+    const list=$('#subjectList');
+    $('#subjectCount').textContent=data.subjects.length;
+    $('#introText').textContent=data.scheduleSet
+      ? 'Введи оценки или загрузи скриншот электронного дневника, чтобы увидеть расчёт.'
+      : 'Добавь фотографию расписания — программа определит число уроков и порог аттестации.';
+    $('#scheduleInfo').textContent=data.scheduleSet
+      ? `Обновлено ${data.scheduleUpdatedAt ? new Date(data.scheduleUpdatedAt).toLocaleDateString('ru-RU') : '—'}`
+      : 'Расписание не загружено';
+    if(!data.subjects.length){
+      list.innerHTML=`<div class="empty" style="grid-column:1/-1"><strong>${data.scheduleSet?'Список предметов пока пуст':'Сначала добавь расписание'}</strong><p>${data.scheduleSet?'Добавь предмет вручную или загрузи расписание повторно.':'Загрузи скриншот расписания. Если распознавание не получится, можно заполнить список вручную.'}</p><button class="btn btn-primary" type="button" id="emptyAction">${data.scheduleSet?'Добавить предмет':'Загрузить расписание'}</button></div>`;
+      $('#emptyAction')?.addEventListener('click',()=>data.scheduleSet?openAddSubject():openScheduleModal(true));
+      return;
+    }
+    list.innerHTML=data.subjects.map(s=>{
+      const avg=average(s), used=totalWeight(s), need=requiredCount(s), st=statusFor(s);
+      const pct=Math.min(100,used/need*100);
+      return `<button class="subject-card" type="button" data-open-subject="${escapeHtml(s.id)}">
+        <div class="subject-head"><span class="subject-name">${escapeHtml(s.name)}</span><span class="status ${st.type}">${escapeHtml(st.text)}</span></div>
+        <div class="subject-main"><div><div class="avg-label">Средний балл</div><div class="avg-value">${fmt(avg)}</div></div><div class="avg-label" style="text-align:right">${used} из ${need}<br>весовых баллов</div></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="subject-foot"><span>${s.weeklyLessons} ${lessonWord(s.weeklyLessons)} в неделю</span><span>${s.marks.length} ${markWord(s.marks.length)} · Подробнее →</span></div>
+      </button>`;
+    }).join('');
+    $$('[data-open-subject]').forEach(btn=>btn.addEventListener('click',()=>openSubject(btn.dataset.openSubject)));
+  }
+  function lessonWord(n){ return n===1?'урок':(n>=2&&n<=4?'урока':'уроков'); }
+  function markWord(n){ return n===1?'оценка':(n>=2&&n<=4?'оценки':'оценок'); }
+
+  function openSubject(id){
+    activeSubjectId=id;
+    const s=data.subjects.find(x=>x.id===id); if(!s) return;
+    renderSubjectDialog(s);
+  }
+  function renderSubjectDialog(s){
+    const avg=average(s), used=totalWeight(s), need=requiredCount(s), st=statusFor(s);
+    const marks=s.marks.map((m,i)=>`<div class="mark-row"><div class="mark-left"><div class="grade-chip">${m.value}</div><div><strong>Оценка ${i+1}</strong><div class="weight-chip">Вес: ${m.weight} ${m.weight===1?'балл':'балла'}</div></div></div><button type="button" aria-label="Удалить оценку" data-remove-mark="${i}">×</button></div>`).join('');
+    const terms=s.terms||['','',''];
+    openDialog(s.name, `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="small-label">Текущий средний балл</div><div style="font-size:32px;font-weight:800;margin-top:3px">${fmt(avg)}</div></div><span class="status ${st.type}">${escapeHtml(st.text)}</span></div>
+      <p class="help">Нужно набрать вес оценок: <b>${need}</b>. Сейчас: <b>${used}</b>. Вес 2 считается как две оценки, вес 3 — как три.</p>
+      <div class="divider"></div>
+      <p class="subhead">Добавить оценку вручную</p>
+      <div class="form-row">
+        <div class="form-group" style="margin-top:0"><label class="field-label" for="newMarkValue">Оценка</label><select class="field" id="newMarkValue"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option></select></div>
+        <div class="form-group" style="margin-top:0"><label class="field-label" for="newMarkWeight">Вес оценки</label><select class="field" id="newMarkWeight"><option value="1">1 · обычная</option><option value="2">2 · двойная</option><option value="3">3 · тройная</option></select></div>
+      </div>
+      <button class="btn btn-primary" type="button" id="addMarkBtn" style="width:100%">＋ Добавить оценку</button>
+      <div class="divider"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><p class="subhead" style="margin:0">Оценки (${s.marks.length})</p><button class="btn btn-small" type="button" id="importMarksBtn">▧ Загрузить скрин</button></div>
+      <div class="mark-list" style="margin-top:10px">${marks || '<p class="help">Пока нет оценок. Добавь их вручную или распознай скриншот.</p>'}</div>
+      <div class="divider"></div>
+      <p class="subhead">Годовая оценка</p>
+      <p class="help">Введи итоговые оценки за три триместра. Каждая учитывается одинаково: сумма трёх оценок делится на 3.</p>
+      <div class="annual-box"><div class="annual-grid">${[0,1,2].map(i=>`<div><label class="field-label" for="term${i}">${i+1} триместр</label><input class="field term-input" id="term${i}" data-term="${i}" type="number" min="2" max="5" step="0.01" placeholder="—" value="${escapeHtml(terms[i])}"></div>`).join('')}</div>
+      <div class="annual-result"><div><div class="small-label">Среднее за год</div><div class="small-label" id="annualHint">Заполни все три поля</div></div><strong id="annualValue">—</strong></div></div>
+      <div class="dialog-actions"><button class="btn btn-danger" type="button" id="deleteSubjectBtn">Удалить предмет</button><button class="btn" type="button" id="doneSubjectBtn">Готово</button></div>
+    `);
+    $('#addMarkBtn').addEventListener('click',()=>{
+      const value=Number($('#newMarkValue').value),weight=Number($('#newMarkWeight').value);
+      if(![2,3,4,5].includes(value)||![1,2,3].includes(weight)) return;
+      s.marks.push({value,weight}); saveData(); render(); renderSubjectDialog(s);
+    });
+    $$('[data-remove-mark]').forEach(btn=>btn.addEventListener('click',()=>{
+      s.marks.splice(Number(btn.dataset.removeMark),1); saveData(); render(); renderSubjectDialog(s);
+    }));
+    $('#importMarksBtn').addEventListener('click',()=>openGradeImport(s.id));
+    $$('.term-input').forEach(input=>input.addEventListener('input',()=>{
+      const idx=Number(input.dataset.term), val=input.value.trim();
+      if(val==='' || (Number(val)>=2 && Number(val)<=5)) s.terms[idx]=val;
+      saveData(); updateAnnualPreview(s);
+    }));
+    updateAnnualPreview(s);
+    $('#deleteSubjectBtn').addEventListener('click',()=>{
+      if(!confirm(`Удалить предмет «${s.name}» и его оценки?`)) return;
+      data.subjects=data.subjects.filter(x=>x.id!==s.id); saveData(); closeDialog(); render(); showToast('Предмет удалён');
+    });
+    $('#doneSubjectBtn').addEventListener('click',()=>{saveData();closeDialog();render();});
+  }
+  function updateAnnualPreview(s){
+    const vals=(s.terms||[]).map(v=>v===''?null:Number(v));
+    const complete=vals.length===3 && vals.every(v=>v!==null&&Number.isFinite(v)&&v>=2&&v<=5);
+    const el=$('#annualValue'), hint=$('#annualHint'); if(!el||!hint)return;
+    if(complete){el.textContent=fmt(vals.reduce((a,b)=>a+b,0)/3);hint.textContent='Примерный средний балл за год';}
+    else {el.textContent='—';hint.textContent=`Заполнено ${vals.filter(v=>v!==null).length} из 3 полей`;}
+  }
+
+  function openAddSubject(){
+    openDialog('Добавить предмет',`<p class="help">Укажи название и сколько раз предмет встречается в расписании за неделю.</p>
+      <div class="form-group"><label class="field-label" for="subjectNameInput">Название предмета</label><input class="field" id="subjectNameInput" maxlength="80" placeholder="Например, Алгебра"></div>
+      <div class="form-group"><label class="field-label" for="subjectFreqInput">Уроков в неделю</label><input class="field" id="subjectFreqInput" type="number" min="1" max="10" value="1"></div>
+      <div class="dialog-actions"><button class="btn" type="button" id="cancelAddSubject">Отмена</button><button class="btn btn-primary" type="button" id="saveAddSubject">Добавить</button></div>`);
+    $('#cancelAddSubject').addEventListener('click',closeDialog);
+    $('#saveAddSubject').addEventListener('click',()=>{
+      const name=$('#subjectNameInput').value.trim(), freq=Number($('#subjectFreqInput').value);
+      if(!name){showToast('Введи название предмета');return;}
+      if(!Number.isFinite(freq)||freq<1||freq>10){showToast('Укажи число уроков от 1 до 10');return;}
+      const s=normalizeSubject({id:uid(),name,weeklyLessons:freq,marks:[],terms:['','','']});
+      data.subjects.push(s);data.scheduleSet=true;saveData();closeDialog();render();openSubject(s.id);
+    });
+  }
+  $('#addSubjectBtn').addEventListener('click',openAddSubject);
+  $('#updateScheduleBtn').addEventListener('click',()=>openScheduleModal(false));
+
+  function openScheduleModal(initial){
+    scheduleDraft=data.subjects.map(s=>({name:s.name,weeklyLessons:s.weeklyLessons}));
+    const header=initial?'Для начала добавь расписание':'Загрузка нового расписания';
+    openDialog(header,`
+      <p class="help">Загрузи горизонтальный скриншот таблицы расписания с днями недели и названиями предметов. Программа посчитает, сколько раз каждый предмет встречается за неделю. Средний балл из скриншота расписания не используется.</p>
+      <div class="upload-box"><label class="field-label" for="scheduleFile">Фотография расписания</label><input id="scheduleFile" type="file" accept="image/*"><p class="help">На iPhone и Android откроется выбор фотографии из галереи.</p></div>
+      <div class="progress-wrap" id="scheduleProgress"><div class="progress-top"><span id="scheduleProgressLabel">Распознавание расписания…</span><span id="scheduleProgressPct">0%</span></div><div class="progress-track large"><div class="progress-fill" id="scheduleProgressFill" style="width:0%"></div></div><div class="progress-text" id="scheduleProgressText">Изображение обрабатывается прямо на устройстве.</div></div>
+      <div id="scheduleResult"></div>
+      <div class="divider"></div>
+      <button class="btn btn-quiet" type="button" id="manualScheduleBtn" style="width:100%">Ввести предметы вручную</button>
+      ${initial?'':'<button class="btn btn-quiet" type="button" id="cancelScheduleBtn" style="width:100%;margin-top:7px">Отмена</button>'}
+    `);
+    $('#scheduleFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)processScheduleFile(f);});
+    $('#manualScheduleBtn').addEventListener('click',()=>showManualScheduleForm());
+    $('#cancelScheduleBtn')?.addEventListener('click',closeDialog);
+  }
+  function setProgress(prefix,percent,message){
+    const box=$(`#${prefix}Progress`); if(!box)return;
+    box.classList.add('show'); $(`#${prefix}ProgressPct`).textContent=Math.round(percent)+'%';
+    $(`#${prefix}ProgressFill`).style.width=Math.max(0,Math.min(100,percent))+'%';
+    $(`#${prefix}ProgressText`).textContent=message||'';
+  }
+  function showScheduleFailure(message){
+    const root=$('#scheduleResult'); if(!root)return;
+    root.innerHTML=`<div class="error-box"><b>Не удалось получить данные.</b> ${escapeHtml(message||'Попробуй другое изображение.')} Попробуйте ручной режим.</div>`;
+  }
+  async function processScheduleFile(file){
+    if(!file.type.startsWith('image/')){showScheduleFailure('Нужен файл изображения.');return;}
+    $('#scheduleResult').innerHTML='';
+    try{
+      setProgress('schedule',2,'Читаю изображение…');
+      const parsed=await recognizeSchedule(file,(p,msg)=>setProgress('schedule',p,msg));
+      if(!parsed.length){showScheduleFailure('Не удалось уверенно распознать названия предметов в таблице.');return;}
+      scheduleDraft=parsed.map(x=>({name:x.name,weeklyLessons:x.weeklyLessons}));
+      renderScheduleReview();
+    }catch(err){console.error(err);showScheduleFailure(err?.message||'Распознавание не завершилось.');}
+  }
+  function wireFrequencyInputs(){
+    $$('[data-freq-index]').forEach(inp=>inp.addEventListener('change',()=>{
+      const frequency=Math.max(1,Math.min(10,Number(inp.value)||1));
+      scheduleDraft[Number(inp.dataset.freqIndex)].weeklyLessons=frequency;
+      const small=inp.closest('.freq-row')?.querySelector('small');
+      if(small)small.textContent=`Порог: ${frequency<=1?3:6} весовых оценок`;
+    }));
+  }
+  function renderScheduleReview(){
+    const root=$('#scheduleResult');if(!root)return;
+    root.innerHTML=`<div class="success-box">Найдены предметы. Проверь названия и количество уроков: распознавание может ошибаться на мелком или размытом тексте.</div>
+      <p class="subhead">Найденные предметы (${scheduleDraft.length})</p>
+      <div id="scheduleRows">${scheduleDraft.map((s,i)=>scheduleRowHtml(s,i)).join('')}</div>
+      <div class="form-row" style="margin-top:12px"><input class="field" id="manualName" maxlength="80" placeholder="Добавить предмет"><input class="field" id="manualFreq" type="number" min="1" max="10" value="1" aria-label="Уроков в неделю"></div>
+      <button class="btn btn-small" id="addManualScheduleRow" type="button" style="margin-top:8px">＋ Добавить в список</button>
+      <div class="dialog-actions"><button class="btn btn-primary" id="applyScheduleBtn" type="button">Сохранить расписание</button></div>`;
+    wireFrequencyInputs();
+    $$('[data-remove-schedule]').forEach(btn=>btn.addEventListener('click',()=>{scheduleDraft.splice(Number(btn.dataset.removeSchedule),1);renderScheduleReview();}));
+    $('#addManualScheduleRow').addEventListener('click',()=>{
+      const name=$('#manualName').value.trim(), f=Number($('#manualFreq').value);
+      if(!name||!Number.isFinite(f)||f<1||f>10){showToast('Заполни название и частоту уроков');return;}
+      const existing=scheduleDraft.find(x=>norm(x.name)===norm(name));
+      if(existing) existing.weeklyLessons=f; else scheduleDraft.push({name,weeklyLessons:f});
+      renderScheduleReview();
+    });
+    $('#applyScheduleBtn').addEventListener('click',applyScheduleDraft);
+  }
+  function scheduleRowHtml(s,i){return `<div class="freq-row"><div><strong>${escapeHtml(s.name)}</strong><small>Порог: ${Number(s.weeklyLessons)<=1?3:6} весовых оценок</small></div><div style="display:flex;gap:5px;align-items:center"><input class="field" type="number" min="1" max="10" value="${Number(s.weeklyLessons)||1}" data-freq-index="${i}" aria-label="Уроков в неделю для ${escapeHtml(s.name)}"><button class="btn btn-small btn-danger" type="button" data-remove-schedule="${i}">×</button></div></div>`;}
+  function showManualScheduleForm(){
+    scheduleDraft=data.subjects.map(s=>({name:s.name,weeklyLessons:s.weeklyLessons}));
+    renderManualScheduleForm();
+  }
+  function renderManualScheduleForm(){
+    $('#scheduleResult').innerHTML=`<div class="error-box">Автоматическое распознавание не требуется: добавь названия предметов и число уроков в неделю вручную.</div>
+      <div id="scheduleRows">${scheduleDraft.map((s,i)=>scheduleRowHtml(s,i)).join('')}</div>
+      <div class="form-row" style="margin-top:12px"><input class="field" id="manualName" maxlength="80" placeholder="Название предмета"><input class="field" id="manualFreq" type="number" min="1" max="10" value="1" aria-label="Уроков в неделю"></div>
+      <button class="btn btn-small" id="addManualScheduleRow" type="button" style="margin-top:8px">＋ Добавить</button>
+      <div class="dialog-actions"><button class="btn btn-primary" id="applyScheduleBtn" type="button">Сохранить</button></div>`;
+    wireFrequencyInputs();
+    $$('[data-remove-schedule]').forEach(btn=>btn.addEventListener('click',()=>{scheduleDraft.splice(Number(btn.dataset.removeSchedule),1);renderManualScheduleForm();}));
+    $('#addManualScheduleRow').addEventListener('click',()=>{
+      const name=$('#manualName').value.trim(),f=Number($('#manualFreq').value);
+      if(!name||!Number.isFinite(f)||f<1||f>10){showToast('Заполни название и частоту уроков');return;}
+      const old=scheduleDraft.find(x=>norm(x.name)===norm(name)); if(old)old.weeklyLessons=f;else scheduleDraft.push({name,weeklyLessons:f}); renderManualScheduleForm();
+    });
+    $('#applyScheduleBtn').addEventListener('click',applyScheduleDraft);
+  }
+  function applyScheduleDraft(){
+    if(!scheduleDraft.length){showToast('Добавь хотя бы один предмет');return;}
+    const oldMap=new Map(data.subjects.map(s=>[norm(s.name),s]));
+    const next=scheduleDraft.map(row=>{
+      const old=oldMap.get(norm(row.name));
+      return normalizeSubject({id:old?.id||uid(),name:row.name,weeklyLessons:row.weeklyLessons,marks:old?.marks||[],terms:old?.terms||['','','']});
+    });
+    const nextNames=new Set(next.map(s=>norm(s.name)));
+    const disappeared=data.subjects.filter(s=>!nextNames.has(norm(s.name)));
+    data.archivedSubjects=[...(data.archivedSubjects||[]),...disappeared.map(s=>({...s,archivedAt:new Date().toISOString()}))];
+    data.subjects=next;data.scheduleSet=true;data.scheduleUpdatedAt=new Date().toISOString();saveData();closeDialog();render();
+    showToast('Расписание сохранено');
+  }
+
+  function openGradeImport(subjectId){
+    activeSubjectId=subjectId;
+    const s=data.subjects.find(x=>x.id===subjectId); if(!s)return;
+    importDraft=null;
+    openDialog('Распознать скриншот оценок',`
+      <p class="help">Скриншот должен быть похож на пример: вверху название предмета, ниже список оценок. Большой средний балл сверху игнорируется. Голубой кружок рядом с оценкой считается её весом.</p>
+      <img class="example-img" src="./ex.png" alt="Пример правильного скриншота оценок" onerror="this.style.display='none'">
+      <div class="upload-box"><label class="field-label" for="gradeFile">Выбери скриншот предмета</label><input id="gradeFile" type="file" accept="image/*"><p class="help">Изображение не отправляется на сервер — распознавание выполняется на устройстве.</p></div>
+      <div class="progress-wrap" id="gradeProgress"><div class="progress-top"><span id="gradeProgressLabel">Распознавание…</span><span id="gradeProgressPct">0%</span></div><div class="progress-track large"><div class="progress-fill" id="gradeProgressFill" style="width:0%"></div></div><div class="progress-text" id="gradeProgressText">Подготовка локального OCR-модуля.</div></div>
+      <div id="gradeResult"></div>
+      <div class="dialog-actions"><button class="btn" type="button" id="backManualBtn">Вернуться к ручному вводу</button></div>
+    `);
+    $('#gradeFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)processGradeFile(f,subjectId);});
+    $('#backManualBtn').addEventListener('click',()=>openSubject(subjectId));
+  }
+  async function processGradeFile(file,subjectId){
+    if(!file.type.startsWith('image/')){showGradeFailure('Нужен файл изображения.');return;}
+    $('#gradeResult').innerHTML='';
+    try{
+      const parsed=await recognizeGrades(file,(p,msg)=>setProgress('grade',p,msg));
+      importDraft=parsed;
+      renderGradeReview(subjectId,parsed);
+    }catch(err){console.error(err);showGradeFailure(err?.message||'Распознавание не завершилось.');}
+  }
+  function showGradeFailure(message){
+    const root=$('#gradeResult');if(!root)return;
+    root.innerHTML=`<div class="error-box"><b>Не удалось получить данные.</b> ${escapeHtml(message)} Попробуйте ручной режим.</div><button class="btn btn-primary" type="button" id="retryManual">Ввести оценки вручную</button>`;
+    $('#retryManual').addEventListener('click',()=>openSubject(activeSubjectId));
+  }
+  function renderGradeReview(subjectId,parsed){
+    const root=$('#gradeResult');if(!root)return;
+    const matching=data.subjects.find(s=>norm(s.name)===norm(parsed.name));
+    root.innerHTML=`<div class="success-box">Распознавание завершено. Проверь оценки и вес — на мелком скриншоте OCR может ошибаться.</div>
+      <div class="detected-subject">Найден предмет: <b>${escapeHtml(parsed.name)}</b> · оценок: ${parsed.marks.length}</div>
+      <label class="field-label" for="targetSubject">Сохранить оценки в предмет</label>
+      <select class="field" id="targetSubject">${data.subjects.map(s=>`<option value="${escapeHtml(s.id)}" ${(matching?.id||subjectId)===s.id?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}<option value="__new__">Создать «${escapeHtml(parsed.name)}»</option></select>
+      <div style="margin:13px 0 5px" class="subhead">Распознанные оценки</div>
+      <div id="recognizedMarks">${parsed.marks.map((m,i)=>`<div class="review-row"><label>Оценка ${i+1}</label><select class="field" data-import-grade="${i}"><option value="2" ${m.value===2?'selected':''}>2</option><option value="3" ${m.value===3?'selected':''}>3</option><option value="4" ${m.value===4?'selected':''}>4</option><option value="5" ${m.value===5?'selected':''}>5</option></select><select class="field" data-import-weight="${i}"><option value="1" ${m.weight===1?'selected':''}>Вес 1</option><option value="2" ${m.weight===2?'selected':''}>Вес 2</option><option value="3" ${m.weight===3?'selected':''}>Вес 3</option></select></div>`).join('')}</div>
+      <label class="inline-check"><input type="checkbox" id="appendMarks"> Добавить к имеющимся оценкам, а не заменить их</label>
+      <div class="dialog-actions"><button class="btn btn-primary" type="button" id="confirmImportBtn">Сохранить оценки</button></div>`;
+    $('#confirmImportBtn').addEventListener('click',()=>{
+      const marks=parsed.marks.map((m,i)=>({value:Number($(`[data-import-grade="${i}"]`).value),weight:Number($(`[data-import-weight="${i}"]`).value)}));
+      const target=$('#targetSubject').value;
+      let s=data.subjects.find(x=>x.id===target);
+      if(target==='__new__' || !s){
+        s=normalizeSubject({id:uid(),name:parsed.name,weeklyLessons:1,marks:[],terms:['','','']});data.subjects.push(s);data.scheduleSet=true;
+      }
+      s.marks=$('#appendMarks').checked?[...s.marks,...marks]:marks;
+      saveData();render();openSubject(s.id);showToast('Оценки сохранены');
+    });
+  }
+
+  function fileToCanvas(file,maxSide=1900){
+    return new Promise((resolve,reject)=>{
+      const url=URL.createObjectURL(file),img=new Image();
+      img.onload=()=>{URL.revokeObjectURL(url);const scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,c.width,c.height);resolve(c);};
+      img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Не удалось открыть изображение.'));};img.src=url;
+    });
+  }
+  function loadScript(src){
+    if(window.Tesseract)return Promise.resolve();
+    return new Promise((resolve,reject)=>{
+      const script=document.createElement('script');script.src=src;script.async=true;
+      script.onload=()=>window.Tesseract?resolve():reject(new Error('OCR-библиотека не загрузилась.'));
+      script.onerror=()=>reject(new Error('Не удалось загрузить модуль распознавания. Открой страницу с интернетом и повтори попытку.'));
+      document.head.appendChild(script);
+    });
+  }
+  async function getWorker(progress){
+    if(ocrWorkerPromise)return ocrWorkerPromise;
+    ocrWorkerPromise=(async()=>{
+      const base=new URL('./',document.baseURI);
+      const useLocalCache=!!navigator.serviceWorker?.controller;
+      const libraryPath=useLocalCache
+        ? new URL('vendor/tesseract.min.js',base).href
+        : 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      const workerPath=useLocalCache
+        ? new URL('vendor/worker.min.js',base).href
+        : 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js';
+      const corePath=useLocalCache
+        ? new URL('vendor/',base).href
+        : 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1';
+      const langPath=useLocalCache
+        ? new URL('tessdata',base).href
+        : 'https://tessdata.projectnaptha.com/4.0.0';
+      await loadScript(libraryPath);
+      const worker=await Tesseract.createWorker('rus',1,{
+        workerPath,corePath,langPath,gzip:true,
+        logger:m=>{if(progress && m.status){const pct=m.status==='recognizing text'? 70+(m.progress||0)*25 : 8+(m.progress||0)*45;progress(pct,m.status==='recognizing text'?'Распознаю текст…':'Подготавливаю русский языковой модуль…');}}
+      });
+      return worker;
+    })().catch(err=>{ocrWorkerPromise=null;throw err;});
+    return ocrWorkerPromise;
+  }
+  async function recognizeWith(worker,canvas,psm,whitelist){
+    const params={tessedit_pageseg_mode:String(psm),preserve_interword_spaces:'1'};
+    if(whitelist)params.tessedit_char_whitelist=whitelist;
+    else params.tessedit_char_whitelist='';
+    await worker.setParameters(params);
+    const result=await worker.recognize(canvas);
+    return result.data||{};
+  }
+  function norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]/g,'');}
+  const SUBJECT_PATTERNS=[
+    ['Русский язык',/(рус.*язык|русск|русяз)/],
+    ['Литература',/литератур/],
+    ['История',/истори/],
+    ['Математика',/математик|алгебр|геометр/],
+    ['Физика',/физик/],
+    ['Химия',/хими/],
+    ['Биология',/биолог/],
+    ['География',/географ/],
+    ['Физкультура',/физ.?ра|физкультур|спорт/],
+    ['Английский язык',/англ.*язык|англ|иняз|иностран.*язык/],
+    ['Информатика',/информатик/],
+    ['ОБЗР',/обзр|обж/],
+    ['Труд',/труд|технолог/],
+    ['Обществознание',/обществозн/]
+  ];
+  function matchSubjects(text){
+    const n=norm(text);return SUBJECT_PATTERNS.filter(([name,re])=>re.test(n)).map(x=>x[0]);
+  }
+  function groupRuns(scores,threshold,maxGap=2){
+    const ids=[];for(let i=0;i<scores.length;i++)if(scores[i]>=threshold)ids.push(i);
+    const out=[];if(!ids.length)return out;let start=ids[0],last=ids[0];
+    for(let i=1;i<ids.length;i++){if(ids[i]-last<=maxGap+1)last=ids[i];else{out.push(Math.round((start+last)/2));start=last=ids[i];}}
+    out.push(Math.round((start+last)/2));return out;
+  }
+  function detectTableGrid(canvas){
+    const ctx=canvas.getContext('2d',{willReadFrequently:true}),w=canvas.width,h=canvas.height;
+    if(w<500||w/h<1.65)throw new Error('Скриншот расписания должен быть горизонтальным и достаточно чётким.');
+    const px=ctx.getImageData(0,0,w,h).data, col=new Array(w).fill(0), row=new Array(h).fill(0);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const k=(y*w+x)*4;const gray=(px[k]*.299+px[k+1]*.587+px[k+2]*.114);
+      if(gray<160){col[x]++;row[y]++;}
+    }
+    let xs=groupRuns(col,h*.55,2), ys=groupRuns(row,w*.68,2);
+    // Если правая внешняя граница обрезана, используем правый край изображения.
+    if(xs.length>=6){const gap=xs[xs.length-1]-xs[xs.length-2], tail=(w-1)-xs[xs.length-1];if(tail>gap*.55&&tail<gap*1.45)xs.push(w-1);}
+    if(xs.length<8 || ys.length<5)throw new Error('Не удалось найти таблицу расписания. Попробуй загрузить более чёткий скриншот целиком.');
+    // Иногда в левой колонке попадают вертикальные штрихи текста; оставляем линии, проходящие почти всю высоту таблицы.
+    if(xs.length>8){
+      const scored=xs.map(x=>({x,score:col[x]})).filter(v=>v.score>=h*.55);
+      if(scored.length>=7)xs=scored.map(v=>v.x);
+    }
+    if(xs.length>8){
+      // Основные линии — самые длинные; берём устойчивую последовательность с восемью границами.
+      let best=null;
+      for(let i=0;i<=xs.length-8;i++){
+        const part=xs.slice(i,i+8),gaps=part.slice(1).map((v,j)=>v-part[j]);
+        const regular=gaps.slice(2).every(g=>g>35) && gaps[gaps.length-1]>35;
+        const score=gaps.slice(2).reduce((a,b)=>a+b,0)/Math.max(1,gaps.length-2);
+        if(regular && (!best||score>best.score))best={part,score};
+      }
+      if(best)xs=best.part;
+    }
+    if(xs.length!==8)throw new Error('Не удалось определить все колонки дней недели. Попробуй ручной режим.');
+    return {xs,ys,w,h};
+  }
+  async function recognizeSchedule(file,progress){
+    const canvas=await fileToCanvas(file,1900);progress(5,'Ищу границы таблицы…');
+    const grid=detectTableGrid(canvas);const worker=await getWorker(progress);
+    const xs=grid.xs,ys=grid.ys;let found=new Map();
+    const cells=Math.max(1,(ys.length-2)*5);let done=0;
+    for(let r=1;r<ys.length-1;r++){
+      const y0=ys[r]+2,y1=ys[r+1]-2;if(y1-y0<8)continue;
+      for(let d=0;d<5;d++){
+        const x0=xs[d+2]+2,x1=xs[d+3]-2;if(x1-x0<10)continue;
+        const cw=x1-x0,ch=y1-y0;
+        const crop=document.createElement('canvas');crop.width=Math.max(1,Math.round(cw*4));crop.height=Math.max(1,Math.round(ch*4));
+        const cctx=crop.getContext('2d');cctx.imageSmoothingEnabled=true;cctx.imageSmoothingQuality='high';cctx.drawImage(canvas,x0,y0,cw,ch,0,0,crop.width,crop.height);
+        // Белый фон и чёрный текст встречаются в табличных скриншотах; OCR выполняется по каждой ячейке отдельно.
+        const result=await recognizeWith(worker,crop,6,'');
+        const text=result.text||'';
+        for(const name of matchSubjects(text)){
+          if(!found.has(name))found.set(name,0);
+          found.set(name,found.get(name)+1);
+        }
+        done++;progress(12+done/cells*80,`Проверяю ячейки расписания: ${done}/${cells}`);
+      }
+    }
+    const output=[...found.entries()].map(([name,weeklyLessons])=>({name,weeklyLessons})).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+    if(output.length<2)throw new Error('Распознано слишком мало предметов.');
+    progress(100,'Готово. Проверь список предметов.');return output;
+  }
+  const MONTHS=/^(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)$/i;
+  function cropCanvas(source,x0,y0,x1,y1,scale=4){
+    const c=document.createElement('canvas');const w=Math.max(1,Math.round(x1-x0)),h=Math.max(1,Math.round(y1-y0));c.width=w*scale;c.height=h*scale;
+    const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,x0,y0,w,h,0,0,c.width,c.height);return c;
+  }
+  async function readSingleDigit(worker,canvas,whitelist){
+    let result=await recognizeWith(worker,canvas,10,whitelist);
+    let found=(result.text||'').replace(/[^0-9]/g,'');
+    if(found.length!==1){result=await recognizeWith(worker,canvas,8,whitelist);found=(result.text||'').replace(/[^0-9]/g,'');}
+    return found.length===1?Number(found):null;
+  }
+  function findBlueBadge(canvas,x0,y0,x1,y1){
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});const ax=Math.max(0,Math.floor(x0)),ay=Math.max(0,Math.floor(y0)),aw=Math.max(1,Math.min(canvas.width-ax,Math.ceil(x1)-ax)),ah=Math.max(1,Math.min(canvas.height-ay,Math.ceil(y1)-ay));
+    const a=ctx.getImageData(ax,ay,aw,ah).data;let count=0,minX=aw,minY=ah,maxX=0,maxY=0;
+    for(let yy=0;yy<ah;yy++)for(let xx=0;xx<aw;xx++){
+      const i=(yy*aw+xx)*4,r=a[i],g=a[i+1],b=a[i+2];
+      if(b>115&&b>r*1.22&&b>g*1.04&&g>55){count++;minX=Math.min(minX,xx);minY=Math.min(minY,yy);maxX=Math.max(maxX,xx);maxY=Math.max(maxY,yy);}
+    }
+    if(count<80||maxX-minX<8||maxY-minY<8)return null;
+    return {x0:ax+minX,y0:ay+minY,x1:ax+maxX+1,y1:ay+maxY+1};
+  }
+  function makeBadgeDigitCanvas(source,bounds){
+    const pad=2,x0=Math.max(0,bounds.x0-pad),y0=Math.max(0,bounds.y0-pad),x1=Math.min(source.width,bounds.x1+pad),y1=Math.min(source.height,bounds.y1+pad);
+    const w=x1-x0,h=y1-y0,scale=10,c=document.createElement('canvas');c.width=Math.max(1,w*scale);c.height=Math.max(1,h*scale);
+    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.drawImage(source,x0,y0,w,h,0,0,c.width,c.height);
+    const image=ctx.getImageData(0,0,c.width,c.height),px=image.data;
+    // Белые цифры внутри синего кружка превращаем в чёрный текст на белом фоне.
+    for(let i=0;i<px.length;i+=4){const gray=px[i]*.299+px[i+1]*.587+px[i+2]*.114;const value=gray>175?0:255;px[i]=px[i+1]=px[i+2]=value;px[i+3]=255;}
+    ctx.putImageData(image,0,0);return c;
+  }
+  async function recognizeGrades(file,progress){
+    const canvas=await fileToCanvas(file,1700),w=canvas.width,h=canvas.height;
+    if(h/w<1.1)throw new Error('Скриншот предмета должен быть вертикальным.');
+    const worker=await getWorker(progress);progress(55,'Распознаю название предмета и список дат…');
+    const full=await recognizeWith(worker,canvas,11,'');
+    const words=(full.words||[]).filter(x=>x.text&&Number(x.confidence??0)>5);
+    const titleCandidates=words.filter(x=>x.bbox.y0<h*.18 && (x.bbox.x0+x.bbox.x1)/2>w*.18 && (x.bbox.x0+x.bbox.x1)/2<w*.84).sort((a,b)=>a.bbox.y0-b.bbox.y0);
+    const titleTop=titleCandidates.length?titleCandidates[0].bbox.y0:Infinity;
+    // Берём только самую верхнюю строку по центру, не захватывая плашку «2 триместр».
+    const titleWords=titleCandidates.filter(x=>x.bbox.y0<titleTop+h*.025).sort((a,b)=>a.bbox.x0-b.bbox.x0);
+    let subjectName=titleWords.map(x=>x.text).join(' ').trim().replace(/[|<>]/g,'').replace(/\s+/g,' ');
+    subjectName=subjectName.replace(/^(назад|средний балл)\s*/i,'').trim();
+    if(subjectName.length<2)throw new Error('Не удалось прочитать название предмета вверху скриншота.');
+    const dates=words.filter(x=>MONTHS.test(String(x.text).toLowerCase().replace(/[.,]/g,'')) && x.bbox.y0>h*.18 && x.bbox.y0<h*.95 && x.bbox.x0<w*.65)
+      .sort((a,b)=>a.bbox.y0-b.bbox.y0);
+    const rowYs=[];for(const d of dates){const y=d.bbox.y0;if(!rowYs.some(v=>Math.abs(v-y)<h*.035))rowYs.push(y);}
+    if(!rowYs.length)throw new Error('Не удалось определить строки с оценками и датами.');
+    const marks=[];
+    for(let i=0;i<rowYs.length;i++){
+      const y=rowYs[i];
+      // Узкие области отделяют крупную цифру отметки от маленького синего кружка веса.
+      const gradeCrop=cropCanvas(canvas,w*.105,Math.min(h,y+h*.012),w*.17,Math.min(h,y+h*.05),8);
+      const grade=await readSingleDigit(worker,gradeCrop,'2345');
+      if(![2,3,4,5].includes(grade))throw new Error(`Не удалось уверенно прочитать оценку в строке ${i+1}.`);
+      const wx0=w*.16,wx1=w*.245,wy0=Math.min(h,y+h*.03),wy1=Math.min(h,y+h*.06);
+      let weight=1;
+      const badge=findBlueBadge(canvas,wx0,wy0,wx1,wy1);
+      if(badge){
+        const weightCrop=makeBadgeDigitCanvas(canvas,badge);
+        const found=await readSingleDigit(worker,weightCrop,'123');
+        if(![1,2,3].includes(found))throw new Error(`Не удалось прочитать вес оценки в строке ${i+1}.`);
+        weight=found;
+      }
+      marks.push({value:grade,weight});progress(60+(i+1)/rowYs.length*38,`Обработано оценок: ${i+1}/${rowYs.length}`);
+    }
+    if(!marks.length)throw new Error('В скриншоте не найдены оценки.');
+    progress(100,'Готово. Проверь оценки и их вес.');return {name:subjectName,marks};
+  }
+
+  async function warmOcrForOffline(){
+    try{
+      if(!navigator.serviceWorker?.controller)return;
+      $('#offlineState').textContent='Подготовка OCR…';
+      await getWorker((p,msg)=>{if(p>0&&p<100)$('#offlineState').textContent=`OCR ${Math.round(p)}%`;});
+      $('#offlineState').textContent='OCR готов офлайн';
+    }catch(err){
+      console.warn('OCR pre-cache:',err);
+      $('#offlineState').textContent='Ручной режим доступен';
+    }
+  }
+  function setupServiceWorker(){
+    if(!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol))return;
+    navigator.serviceWorker.register(new URL('./sw.js',document.baseURI),{scope:new URL('./',document.baseURI).pathname})
+      .then(async()=>{
+        await navigator.serviceWorker.ready;
+        if(!navigator.serviceWorker.controller){
+          await new Promise(resolve=>{
+            const timer=setTimeout(resolve,5000);
+            navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});
+          });
+        }
+        $('#offlineState').textContent=navigator.serviceWorker.controller?'Офлайн-кэш включён':'Локальное хранение';
+        if(navigator.serviceWorker.controller)warmOcrForOffline();
+      })
+      .catch(err=>{console.warn('Service worker:',err);$('#offlineState').textContent='Локальное хранение';});
+  }
+  setupServiceWorker();
+  render();
+  if(!data.scheduleSet){setTimeout(()=>openScheduleModal(true),350);}
+})();
+</script>
+</body>
+</html>
